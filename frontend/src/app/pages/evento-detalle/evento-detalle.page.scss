@@ -1,0 +1,103 @@
+ion-segment-button {
+  min-width: 96px;
+  --padding-top: 6px;
+  --padding-bottom: 6px;
+  ion-icon { font-size: 18px; }
+  ion-label { font-size: .75rem; text-transform: none; letter-spacing: 0; }
+}
+
+.portada {
+  background:
+    radial-gradient(90% 120% at 100% 0%, rgba(201, 165, 78, .25) 0%, transparent 55%),
+    var(--ev-degradado-negro);
+  color: #fff;
+  border-radius: 18px;
+  border: 1px solid rgba(201, 165, 78, .55);
+  box-shadow: var(--ev-sombra);
+  padding: 20px;
+  margin-bottom: 16px;
+  position: relative;
+  overflow: hidden;
+
+  .estado { background: rgba(201, 165, 78, .16); color: var(--ev-oro-claro); border: 1px solid rgba(201, 165, 78, .45); margin-right: 6px; }
+  .estado.ok { background: rgba(31, 157, 107, .9); }
+  .estado.peligro { background: rgba(214, 69, 69, .9); }
+
+  h1 { margin: 14px 0 10px; font-size: 1.75rem; font-weight: 600; padding-right: 96px; color: #fff; }
+  .dato { display: flex; align-items: center; gap: 8px; margin: 4px 0; opacity: .92; ion-icon { color: var(--ev-oro); } }
+  .desc { margin: 12px 0 0; opacity: .85; font-size: .9rem; }
+
+  .foto-portada {
+    display: block;
+    width: calc(100% + 40px);
+    max-width: none;            /* Ionic limita las imágenes al 100% y dejaba un hueco a la derecha */
+    height: 190px;
+    margin: -20px -20px 18px;
+    object-fit: cover;
+    object-position: center 35%;
+    border-radius: 0;
+    border-bottom: 1px solid rgba(201, 165, 78, .55);
+  }
+  &.con-foto h1 { padding-right: 0; }
+  &.con-foto .cuenta { background: rgba(15, 14, 12, .62); backdrop-filter: blur(4px); }
+
+  .cuenta {
+    position: absolute;
+    top: 20px;
+    right: 20px;
+    text-align: center;
+    background: transparent;
+    border: 1px solid var(--ev-oro);
+    border-radius: 12px;
+    padding: 8px 12px;
+    min-width: 76px;
+    strong { display: block; font-family: var(--ev-fuente-titulo); font-size: 1.7rem; line-height: 1.1; color: var(--ev-oro-claro); }
+    span { font-size: .65rem; opacity: .9; }
+  }
+}
+
+.kpis {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  @media (min-width: 768px) { grid-template-columns: repeat(4, 1fr); }
+}
+
+.kpi {
+  margin: 0;
+  text-align: left;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+
+  transition: border-color .15s ease, box-shadow .15s ease;
+  &:hover { border-color: rgba(201, 165, 78, .7); box-shadow: var(--ev-sombra); }
+  > ion-icon { font-size: 20px; color: var(--ev-oro-claro); background: var(--ev-negro); border-radius: 50%; padding: 8px; margin-bottom: 4px; }
+  .valor { font-family: var(--ev-fuente-titulo); font-size: 1.5rem; font-weight: 700; small { font-size: .9rem; color: var(--ev-texto-tenue); } }
+  .barra { margin: 6px 0 2px; }
+  small { font-size: .72rem; }
+  .rojo { color: var(--ion-color-danger); font-weight: 700; }
+}
+
+.categoria {
+  margin-bottom: 12px;
+  &:last-child { margin-bottom: 0; }
+  .cat-fila { display: flex; justify-content: space-between; margin-bottom: 4px; font-size: .9rem; }
+}
+
+.lugar-card { display: flex; flex-direction: column; align-items: flex-start; gap: 8px;
+  app-mapa { width: 100%; }
+  p { margin: 0; }
+  ion-button { margin: 0; --border-radius: 10px; } }
+.aviso-conflicto { display: flex; gap: 10px; align-items: flex-start; color: var(--ion-color-danger); font-weight: 600; font-size: .9rem;
+  ion-icon { font-size: 22px; flex: 0 0 auto; }
+  a { color: inherit; } }
+.imagen-inv { display: flex; flex-direction: column; gap: 8px;
+  img { width: 100%; max-height: 260px; object-fit: cover; border-radius: 12px; }
+  p { margin: 0; } }
+.acciones-imagen { display: flex; gap: 6px; ion-button { margin: 0; } }
+
+app-clima { margin-bottom: 16px; }

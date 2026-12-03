@@ -1,0 +1,112 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-title>Eventia</ion-title>
+    <ion-buttons slot="end">
+      <ion-button routerLink="/directorio" aria-label="Buscar proveedores">
+        <ion-icon slot="icon-only" name="storefront-outline"></ion-icon>
+      </ion-button>
+      <ion-button routerLink="/notificaciones" aria-label="Notificaciones">
+        <ion-icon slot="icon-only" name="notifications-outline"></ion-icon>
+        @if (api.noLeidas() > 0) {
+          <ion-badge color="primary" class="badge">{{ api.noLeidas() > 9 ? '9+' : api.noLeidas() }}</ion-badge>
+        }
+      </ion-button>
+      <ion-button routerLink="/perfil" aria-label="Perfil">
+        <ion-icon slot="icon-only" name="person-circle-outline"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  <ion-refresher slot="fixed" (ionRefresh)="cargar($event)">
+    <ion-refresher-content></ion-refresher-content>
+  </ion-refresher>
+
+  <div class="contenedor">
+    <section class="saludo">
+      <h1>Hola{{ primerNombre() ? ', ' + primerNombre() : '' }}</h1>
+      <p class="texto-tenue">Tus eventos en un solo lugar.</p>
+    </section>
+
+    <a class="tarjeta banner-directorio" routerLink="/directorio">
+      <ion-icon name="storefront-outline"></ion-icon>
+      <div><strong>Encuentra proveedores</strong><span>Salones, banquetes, fotógrafos, música y más en Aguascalientes</span></div>
+      <ion-icon name="chevron-forward-outline" class="flecha"></ion-icon>
+    </a>
+
+    <ion-searchbar placeholder="Buscar evento o lugar" [debounce]="200"
+      (ionInput)="busqueda.set($any($event).detail.value ?? '')"></ion-searchbar>
+
+    <ion-segment [value]="filtro()" (ionChange)="cambiarFiltro($event.detail.value)">
+      <ion-segment-button value="proximos"><ion-label>Próximos</ion-label></ion-segment-button>
+      <ion-segment-button value="pasados"><ion-label>Pasados</ion-label></ion-segment-button>
+      <ion-segment-button value="todos"><ion-label>Todos</ion-label></ion-segment-button>
+    </ion-segment>
+
+    @if (cargando()) {
+      @for (i of [1, 2, 3]; track i) {
+        <div class="tarjeta"><ion-skeleton-text [animated]="true" style="width: 60%; height: 18px"></ion-skeleton-text>
+          <ion-skeleton-text [animated]="true" style="width: 40%"></ion-skeleton-text>
+          <ion-skeleton-text [animated]="true" style="width: 90%"></ion-skeleton-text></div>
+      }
+    } @else if (filtrados().length === 0) {
+      <div class="vacio">
+        <ion-icon name="calendar-outline"></ion-icon>
+        <h3>{{ eventos().length === 0 ? 'Aún no tienes eventos' : 'Sin resultados' }}</h3>
+        <p>{{ eventos().length === 0 ? 'Crea tu primer evento para empezar a organizarlo.' : 'Prueba con otro filtro o búsqueda.' }}</p>
+        @if (eventos().length === 0) {
+          <ion-button (click)="nuevo()"><ion-icon slot="start" name="add-outline"></ion-icon>Crear evento</ion-button>
+        }
+      </div>
+    } @else {
+      <div class="grid">
+        @for (e of filtrados(); track e.id) {
+          <a class="tarjeta evento" [routerLink]="['/eventos', e.id]">
+            <div class="fecha">
+              <span class="mes">{{ e.fecha | date: 'MMM' }}</span>
+              <span class="dia">{{ e.fecha | date: 'dd' }}</span>
+            </div>
+            <div class="info">
+              <div class="cabecera">
+                <h3>{{ e.nombre }}</h3>
+                <span class="estado" [class]="'estado ' + claseEstado(e)">{{ etiquetas.estadoEvento[e.estado] }}</span>
+              </div>
+              <p class="texto-tenue linea">
+                <ion-icon name="location-outline"></ion-icon>{{ e.lugar || 'Lugar por definir' }}
+              </p>
+              <p class="texto-tenue linea">
+                <ion-icon name="time-outline"></ion-icon>
+                @if (diasRestantes(e.fecha) > 1) { Faltan {{ diasRestantes(e.fecha) }} días }
+                @else if (diasRestantes(e.fecha) === 1) { Mañana }
+                @else if (diasRestantes(e.fecha) === 0) { Hoy }
+                @else { Hace {{ -diasRestantes(e.fecha) }} días }
+                · {{ etiquetas.tipoEvento[e.tipo] }}
+              </p>
+
+              <div class="metricas">
+                <span><ion-icon name="people-outline"></ion-icon>{{ e.confirmados }}/{{ e.total_invitados }}</span>
+                <span><ion-icon name="checkmark-circle-outline"></ion-icon>{{ e.tareas_pendientes }} pendientes</span>
+              </div>
+
+              @if (e.presupuesto > 0) {
+                <div class="presu">
+                  <div class="barra" [class.alerta]="porcentaje(e) >= 90 && porcentaje(e) < 100" [class.peligro]="porcentaje(e) >= 100">
+                    <span [style.width.%]="porcentaje(e)"></span>
+                  </div>
+                  <small class="texto-tenue monto">{{ e.gastado | currency: 'MXN':'symbol-narrow':'1.0-0' }} de {{ e.presupuesto | currency: 'MXN':'symbol-narrow':'1.0-0' }}</small>
+                </div>
+              }
+            </div>
+          </a>
+        }
+      </div>
+    }
+  </div>
+
+  <ion-fab slot="fixed" vertical="bottom" horizontal="end">
+    <ion-fab-button (click)="nuevo()" aria-label="Nuevo evento">
+      <ion-icon name="add-outline"></ion-icon>
+    </ion-fab-button>
+  </ion-fab>
+</ion-content>

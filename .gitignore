@@ -1,0 +1,49 @@
+# Dependencias
+node_modules/
+backend/vendor/
+
+# Credenciales (NUNCA subir)
+backend/.env
+*.pem
+backend/logs/firebase*.json
+frontend/android/app/google-services.json
+frontend/ios/App/App/GoogleService-Info.plist
+
+# Datos generados
+backend/logs/*
+!backend/logs/.htaccess
+!backend/logs/.gitkeep
+backend/uploads/*
+!backend/uploads/.htaccess
+!backend/uploads/.gitkeep
+
+# Compilados y reportes
+frontend/www/
+frontend/.angular/
+frontend/coverage/
+frontend/cypress/screenshots/
+frontend/cypress/videos/
+
+# Sistema / editores
+.DS_Store
+Thumbs.db
+.vscode/*
+!.vscode/extensions.json
+.idea/
+
+# Android compilado
+frontend/android/app/build/
+frontend/android/build/
+frontend/android/.gradle/
+frontend/android/.idea/
+frontend/android/local.properties
+frontend/android/capacitor-cordova-android-plugins/build/
+*.apk
+*.aab
+
+# Videos y respaldos
+*.mp4
+*.zip
+# Java (JDK) - no es parte del proyecto
+frontend/src/environments/oracleJdk-27/
+**/oracleJdk*/

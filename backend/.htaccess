@@ -1,0 +1,24 @@
+# Eventia API - Apache
+# Permite que el encabezado Authorization llegue a PHP (XAMPP lo quita a veces)
+SetEnvIf Authorization "(.*)" HTTP_AUTHORIZATION=$1
+
+# Nunca servir archivos de configuración ni credenciales
+<FilesMatch "^(\.env.*|composer\.(json|lock)|phpunit\.xml.*|.*\.(log|sql|md))$">
+    Require all denied
+</FilesMatch>
+
+Options -Indexes
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteCond %{HTTP:Authorization} .
+    RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
+
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteRule ^ index.php [QSA,L]
+</IfModule>
+
+# Bloquear acceso directo a carpetas internas
+RedirectMatch 403 ^.*/(core|controllers|services|cron|tests|logs|uploads|vendor)/.*$
+RedirectMatch 403 ^.*/config\.php$

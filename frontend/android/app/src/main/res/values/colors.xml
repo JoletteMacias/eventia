@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Color de las notificaciones push (Firebase) -->
+    <color name="eventia_morado">#5B3CC4</color>
+</resources>

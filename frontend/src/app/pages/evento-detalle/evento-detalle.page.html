@@ -1,0 +1,157 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/eventos" text=""></ion-back-button>
+    </ion-buttons>
+    <ion-title>{{ evento()?.nombre ?? 'Evento' }}</ion-title>
+    <ion-buttons slot="end">
+      <ion-button (click)="editar()" aria-label="Editar evento"><ion-icon slot="icon-only" name="create-outline"></ion-icon></ion-button>
+      <ion-button (click)="eliminar()" aria-label="Eliminar evento" color="danger"><ion-icon slot="icon-only" name="trash-outline"></ion-icon></ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+  <ion-toolbar>
+    <ion-segment [value]="seccion()" (ionChange)="cambiarSeccion($event.detail.value)" [scrollable]="true">
+      @for (s of secciones; track s.valor) {
+        <ion-segment-button [value]="s.valor">
+          <ion-icon [name]="s.icono"></ion-icon>
+          <ion-label>{{ s.texto }}</ion-label>
+        </ion-segment-button>
+      }
+    </ion-segment>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  <div class="contenedor">
+    @if (!evento()) {
+      <div class="tarjeta">
+        <ion-skeleton-text [animated]="true" style="width: 50%; height: 22px"></ion-skeleton-text>
+        <ion-skeleton-text [animated]="true" style="width: 80%"></ion-skeleton-text>
+        <ion-skeleton-text [animated]="true" style="width: 70%"></ion-skeleton-text>
+      </div>
+    } @else {
+      @let ev = evento()!;
+      @switch (seccion()) {
+        @case ('resumen') {
+          <section class="portada" [class.con-foto]="!!ev.imagen_url">
+            @if (ev.imagen_url) { <img class="foto-portada" [src]="ev.imagen_url" alt="Portada de {{ ev.nombre }}" /> }
+            <span class="estado info">{{ etiquetas.tipoEvento[ev.tipo] }}</span>
+            <span class="estado" [class.ok]="ev.estado === 'confirmado'" [class.peligro]="ev.estado === 'cancelado'">{{ etiquetas.estadoEvento[ev.estado] }}</span>
+            <h1>{{ ev.nombre }}</h1>
+            <p class="dato"><ion-icon name="calendar-outline"></ion-icon>{{ ev.fecha | date: 'EEEE d \'de\' MMMM \'de\' y' }}@if (ev.hora) {, {{ ev.hora.substring(0, 5) }} h}</p>
+            <p class="dato"><ion-icon name="location-outline"></ion-icon>{{ ev.lugar || 'Lugar por definir' }}</p>
+            @if (ev.descripcion) { <p class="desc">{{ ev.descripcion }}</p> }
+
+            <div class="cuenta">
+              @if (diasRestantes() > 0) { <strong>{{ diasRestantes() }}</strong><span>{{ diasRestantes() === 1 ? 'día restante' : 'días restantes' }}</span> }
+              @else if (diasRestantes() === 0) { <strong>Hoy</strong><span>es el evento</span> }
+              @else { <strong>{{ -diasRestantes() }}</strong><span>días desde el evento</span> }
+            </div>
+          </section>
+
+          @if (clima(); as c) {
+            <p class="etiqueta-seccion">Clima del día del evento</p>
+            <app-clima [clima]="c" [mostrarMotivo]="true"></app-clima>
+          }
+
+          <div class="tarjeta lugar-card">
+            @if (ev.lat !== null || ev.lugar) {
+              <app-mapa [lat]="ev.lat" [lng]="ev.lng" [lugar]="ev.lugar" [placeId]="ev.place_id ?? null" [alto]="180"></app-mapa>
+            } @else {
+              <p class="texto-tenue">Edita el evento para marcar el lugar en el mapa.</p>
+            }
+            @if (urlCalendario()) {
+              <ion-button size="small" fill="outline" [href]="urlCalendario()" target="_blank" rel="noopener">
+                <ion-icon slot="start" name="calendar-outline"></ion-icon>Agregar a Google Calendar
+              </ion-button>
+            }
+          </div>
+
+          @if (ev.conflictos?.length) {
+            <div class="tarjeta aviso-conflicto">
+              <ion-icon name="warning-outline"></ion-icon>
+              <span>Conflicto de horario: ese mismo día tienes
+                @for (c of ev.conflictos; track c.id; let ultimo = $last) {
+                  <a [routerLink]="['/eventos', c.id]">"{{ c.nombre }}"</a>@if (c.hora) { ({{ c.hora.substring(0, 5) }} h)}@if (!ultimo) {, }
+                }.
+              </span>
+            </div>
+          }
+
+          @if (ev.resumen; as r) {
+            <div class="kpis">
+              <button class="tarjeta kpi" (click)="irA('invitados')">
+                <ion-icon name="people-outline"></ion-icon>
+                <span class="valor">{{ r.invitados.confirmados }}<small>/{{ r.invitados.total }}</small></span>
+                <span class="texto-tenue">Confirmados</span>
+                <div class="barra"><span [style.width.%]="porcentajeConfirmados()"></span></div>
+                <small class="texto-tenue">{{ r.invitados.asistentes }} asistentes · {{ r.invitados.pendientes }} pendientes</small>
+              </button>
+
+              <button class="tarjeta kpi" (click)="irA('presupuesto')">
+                <ion-icon name="wallet-outline"></ion-icon>
+                <span class="valor monto">{{ r.presupuesto.gastado | currency: 'MXN':'symbol-narrow':'1.0-0' }}</span>
+                <span class="texto-tenue">de {{ r.presupuesto.total | currency: 'MXN':'symbol-narrow':'1.0-0' }}</span>
+                <div class="barra" [class.alerta]="r.presupuesto.porcentaje >= 90 && r.presupuesto.porcentaje < 100" [class.peligro]="r.presupuesto.porcentaje >= 100">
+                  <span [style.width.%]="min(r.presupuesto.porcentaje, 100)"></span>
+                </div>
+                <small class="texto-tenue" [class.rojo]="r.presupuesto.disponible < 0">
+                  {{ r.presupuesto.disponible < 0 ? 'Excedido por' : 'Disponible' }} {{ (r.presupuesto.disponible < 0 ? -r.presupuesto.disponible : r.presupuesto.disponible) | currency: 'MXN':'symbol-narrow':'1.0-0' }}
+                </small>
+              </button>
+
+              <button class="tarjeta kpi" (click)="irA('tareas')">
+                <ion-icon name="checkmark-done-outline"></ion-icon>
+                <span class="valor">{{ r.tareas.completadas }}<small>/{{ r.tareas.total }}</small></span>
+                <span class="texto-tenue">Tareas completadas</span>
+                <div class="barra"><span [style.width.%]="porcentajeTareas()"></span></div>
+                <small class="texto-tenue" [class.rojo]="r.tareas.vencidas > 0">{{ r.tareas.vencidas }} vencidas</small>
+              </button>
+
+              <button class="tarjeta kpi" (click)="irA('proveedores')">
+                <ion-icon name="briefcase-outline"></ion-icon>
+                <span class="valor">{{ r.proveedores }}</span>
+                <span class="texto-tenue">Proveedores</span>
+                <small class="texto-tenue">Ver y gestionar</small>
+              </button>
+            </div>
+
+            @if (r.presupuesto.categorias.length) {
+              <p class="etiqueta-seccion">Gastos por categoría</p>
+              <div class="tarjeta">
+                @for (c of r.presupuesto.categorias; track c.categoria) {
+                  <div class="categoria">
+                    <div class="cat-fila"><span>{{ c.categoria }}</span><span class="monto">{{ c.total | currency: 'MXN':'symbol-narrow':'1.0-0' }}</span></div>
+                    <div class="barra"><span [style.width.%]="r.presupuesto.gastado > 0 ? (c.total / r.presupuesto.gastado) * 100 : 0"></span></div>
+                  </div>
+                }
+              </div>
+            }
+          }
+          <p class="etiqueta-seccion">Foto de portada</p>
+          <div class="tarjeta imagen-inv">
+            @if (!ev.imagen_url) {
+              <p class="texto-tenue">Agrega una foto o diseño: será la portada del evento y aparecerá en la invitación digital y en el correo de tus invitados.</p>
+            } @else {
+              <p class="texto-tenue">Se recorta y optimiza automáticamente para la invitación (Cloudinary).</p>
+            }
+            <div class="acciones-imagen">
+              <ion-button size="small" (click)="archivo.click()" [disabled]="subiendo()">
+                <ion-icon slot="start" name="image-outline"></ion-icon>{{ ev.imagen_url ? 'Cambiar portada' : 'Subir portada' }}
+              </ion-button>
+              @if (ev.imagen_url) {
+                <ion-button size="small" fill="clear" color="danger" (click)="quitarImagen()">Quitar</ion-button>
+              }
+            </div>
+            <input #archivo type="file" accept="image/jpeg,image/png,image/webp" hidden (change)="subirImagen($event)" />
+          </div>
+        }
+        @case ('invitados') { <app-invitados [eventoId]="ev.id" (cambio)="cargar()"></app-invitados> }
+        @case ('proveedores') { <app-proveedores [eventoId]="ev.id" (cambio)="cargar()"></app-proveedores> }
+        @case ('presupuesto') { <app-gastos [eventoId]="ev.id" [resumen]="ev.resumen?.presupuesto ?? null" (cambio)="cargar()"></app-gastos> }
+        @case ('tareas') { <app-tareas [eventoId]="ev.id" (cambio)="cargar()"></app-tareas> }
+        @case ('cronograma') { <app-cronograma [eventoId]="ev.id" [fecha]="ev.fecha"></app-cronograma> }
+      }
+    }
+  </div>
+</ion-content>

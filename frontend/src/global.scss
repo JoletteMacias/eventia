@@ -1,0 +1,310 @@
+/* Ionic core */
+@import "@ionic/angular/css/core.css";
+@import "@ionic/angular/css/normalize.css";
+@import "@ionic/angular/css/structure.css";
+@import "@ionic/angular/css/typography.css";
+@import "@ionic/angular/css/padding.css";
+@import "@ionic/angular/css/float-elements.css";
+@import "@ionic/angular/css/text-alignment.css";
+@import "@ionic/angular/css/text-transformation.css";
+@import "@ionic/angular/css/flex-utils.css";
+@import "@ionic/angular/css/display.css";
+
+/* Tipografías (incluidas en la app, funcionan sin internet) */
+@import "@fontsource/montserrat/400.css";
+@import "@fontsource/montserrat/500.css";
+@import "@fontsource/montserrat/600.css";
+@import "@fontsource/montserrat/700.css";
+@import "@fontsource/playfair-display/500.css";
+@import "@fontsource/playfair-display/600.css";
+@import "@fontsource/playfair-display/700.css";
+@import "@fontsource/playfair-display/500-italic.css";
+
+/* =====================================================
+   Estilos globales de Eventia
+   ===================================================== */
+
+html, body {
+  font-family: var(--ion-font-family);
+}
+
+ion-content {
+  --background: var(--ev-fondo);
+}
+
+h1, h2, .titulo-serif {
+  font-family: var(--ev-fuente-titulo);
+  font-weight: 700;
+  letter-spacing: 0;
+}
+
+/* Barra superior negra con detalle dorado */
+ion-toolbar {
+  --background: var(--ion-toolbar-background);
+  --color: #ffffff;
+  --border-width: 0;
+  --min-height: 58px;
+  ion-button, ion-back-button { --color: var(--ev-oro-claro); }
+}
+ion-header {
+  box-shadow: none;
+  &::after { display: none; }
+  border-bottom: 1px solid rgba(201, 165, 78, .45);
+}
+ion-header ion-toolbar + ion-toolbar {
+  --background: var(--ev-negro-2);
+}
+
+ion-title {
+  font-family: var(--ev-fuente-titulo);
+  font-weight: 600;
+  font-size: 1.25rem;
+  letter-spacing: .02em;
+  color: var(--ev-oro-claro);
+}
+
+/* Segmentos sobre fondo negro (cabeceras) */
+ion-header ion-segment {
+  --background: transparent;
+  ion-segment-button {
+    --color: rgba(255, 255, 255, .62);
+    --color-checked: var(--ev-oro-claro);
+    --indicator-color: var(--ev-oro);
+    --background-checked: transparent;
+  }
+}
+
+/* Segmentos en contenido */
+ion-content ion-segment {
+  --background: var(--ev-chip-fondo);
+  border-radius: 12px;
+  ion-segment-button {
+    --color: var(--ev-texto-tenue);
+    --color-checked: var(--ev-texto);
+    --indicator-color: var(--ion-color-primary);
+    --border-radius: 10px;
+    font-weight: 600;
+    --indicator-box-shadow: none;
+  }
+}
+
+/* Botones dorados */
+ion-button.button-solid:not([color]),
+ion-button.button-solid[color='primary'] {
+  --background: var(--ev-degradado-oro);
+  --background-hover: var(--ev-degradado-oro);
+  --background-activated: var(--ion-color-primary-shade);
+  --color: var(--ev-negro);
+  --box-shadow: 0 6px 16px rgba(167, 131, 47, .28);
+}
+ion-button[color='secondary'].button-solid {
+  --box-shadow: inset 0 0 0 1px rgba(201, 165, 78, .6);
+}
+
+ion-fab-button {
+  --background: var(--ev-negro);
+  --background-activated: var(--ev-negro-2);
+  --background-hover: var(--ev-negro-2);
+  --color: var(--ev-oro-claro);
+  --box-shadow: 0 10px 24px rgba(15, 14, 12, .35), inset 0 0 0 1px rgba(201, 165, 78, .7);
+}
+
+ion-searchbar {
+  --background: var(--ev-superficie) !important;
+  --box-shadow: inset 0 0 0 1px var(--ev-borde) !important;
+  --icon-color: var(--ion-color-primary) !important;
+}
+
+ion-input[fill='outline'], ion-textarea[fill='outline'], ion-select[fill='outline'] {
+  --highlight-color-focused: var(--ion-color-primary);
+  --border-radius: 10px;
+}
+
+.contenedor {
+  max-width: 960px;
+  margin: 0 auto;
+}
+
+/* Tarjetas */
+.tarjeta {
+  background: var(--ev-superficie);
+  border: 1px solid var(--ev-borde);
+  border-radius: 14px;
+  padding: 16px;
+  margin-bottom: 12px;
+  box-shadow: 0 1px 0 rgba(15, 14, 12, .02);
+}
+
+.tarjeta h3 {
+  margin: 0 0 4px;
+  font-family: var(--ev-fuente-titulo);
+  font-size: 1.08rem;
+  font-weight: 700;
+}
+
+.texto-tenue {
+  color: var(--ev-texto-tenue);
+  font-size: 0.875rem;
+}
+
+.etiqueta-seccion {
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ion-color-primary);
+  margin: 22px 4px 10px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  &::after { content: ''; flex: 1; height: 1px; background: linear-gradient(90deg, rgba(201, 165, 78, .6), transparent); }
+}
+
+/* Chips de estado */
+.estado {
+  display: inline-block;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: var(--ev-chip-fondo);
+  color: var(--ev-texto-tenue);
+  white-space: nowrap;
+
+  &.ok        { background: rgba(var(--ion-color-success-rgb), .14); color: var(--ion-color-success-shade); }
+  &.alerta    { background: rgba(var(--ion-color-warning-rgb), .18); color: var(--ion-color-warning-shade); }
+  &.peligro   { background: rgba(var(--ion-color-danger-rgb), .14);  color: var(--ion-color-danger); }
+  &.info      { background: var(--ev-negro); color: var(--ev-oro-claro); }
+}
+
+/* Barra de progreso simple */
+.barra {
+  height: 8px;
+  border-radius: 999px;
+  background: var(--ev-chip-fondo);
+  overflow: hidden;
+
+  span {
+    display: block;
+    height: 100%;
+    border-radius: 999px;
+    background: var(--ev-degradado-oro);
+    transition: width .4s ease;
+  }
+  &.alerta span  { background: var(--ion-color-warning); }
+  &.peligro span { background: var(--ion-color-danger); }
+}
+
+/* Estado vacío */
+.vacio {
+  text-align: center;
+  padding: 40px 16px;
+  color: var(--ev-texto-tenue);
+
+  ion-icon {
+    font-size: 48px;
+    color: var(--ion-color-primary);
+    opacity: .8;
+    margin-bottom: 8px;
+  }
+  p { margin: 4px 0 16px; }
+}
+
+/* Formularios en modal */
+.formulario {
+  ion-item {
+    --background: transparent;
+    --padding-start: 0;
+    --inner-padding-end: 0;
+    margin-bottom: 4px;
+  }
+  .error-campo {
+    color: var(--ion-color-danger);
+    font-size: 0.75rem;
+    margin: 2px 0 8px;
+  }
+}
+
+ion-modal.modal-form {
+  --height: 100%;
+  @media (min-width: 768px) {
+    --height: 86%;
+    --width: 560px;
+    --border-radius: 16px;
+  }
+}
+
+ion-modal ion-toolbar ion-title { font-size: 1.15rem; }
+
+/* Lista con tarjetas */
+ion-list.lista-limpia {
+  background: transparent;
+  padding: 0;
+}
+
+ion-item.item-tarjeta {
+  --background: var(--ev-superficie);
+  --border-color: var(--ev-borde);
+  border: 1px solid var(--ev-borde);
+  border-radius: 14px;
+  margin-bottom: 8px;
+  --inner-border-width: 0;
+}
+
+.monto {
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+}
+
+/* Botones y segmentos sin mayúsculas forzadas */
+ion-button, ion-segment-button, ion-fab-button {
+  text-transform: none;
+  letter-spacing: 0;
+  font-weight: 600;
+}
+
+/* Marcador del mapa (Leaflet + OpenStreetMap) con el color de Eventia */
+.ev-pin { background: transparent; border: 0; }
+.ev-pin span {
+  display: block;
+  width: 30px;
+  height: 30px;
+  margin: 0 auto;
+  background: var(--ion-color-primary, #5b3cc4);
+  border: 3px solid #fff;
+  border-radius: 50% 50% 50% 0;
+  transform: rotate(-45deg);
+  box-shadow: 0 3px 8px rgba(0, 0, 0, .35);
+}
+.ev-pin span::after {
+  content: '';
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  top: 7px;
+  left: 7px;
+  background: #fff;
+  border-radius: 50%;
+}
+.ev-pin span { position: relative; }
+.leaflet-container { font: inherit; }
+
+/* Números alineados en la tipografía de títulos */
+html, body { font-variant-numeric: lining-nums; }
+
+/* Avisos (toast) negro con dorado */
+ion-toast.ion-color-success::part(container) {
+  background: var(--ev-negro);
+  color: var(--ev-oro-claro);
+  border: 1px solid rgba(201, 165, 78, .6);
+  border-radius: 12px;
+}
+
+/* Hoja de acciones */
+ion-action-sheet {
+  --button-color: var(--ev-texto);
+  .action-sheet-title { font-family: var(--ev-fuente-titulo); font-size: 1.05rem; color: var(--ev-texto); }
+  .action-sheet-icon { color: var(--ion-color-primary); }
+}

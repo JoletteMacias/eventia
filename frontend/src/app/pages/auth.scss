@@ -1,0 +1,89 @@
+ion-content {
+  --background:
+    radial-gradient(120% 60% at 50% 0%, rgba(201, 165, 78, .22) 0%, transparent 60%),
+    linear-gradient(180deg, #0f0e0c 0%, #1c1a16 52%, var(--ev-fondo) 52.1%);
+}
+
+.auth {
+  max-width: 420px;
+  margin: 0 auto;
+  padding-top: 6vh;
+}
+
+.marca {
+  text-align: center;
+  color: #fff;
+  margin-bottom: 24px;
+
+  .logo {
+    width: 64px;
+    height: 64px;
+    margin: 0 auto 12px;
+    border-radius: 50%;
+    background: transparent;
+    border: 1.5px solid var(--ev-oro);
+    box-shadow: 0 0 0 5px rgba(201, 165, 78, .12);
+    display: grid;
+    place-items: center;
+    ion-icon { font-size: 30px; color: var(--ev-oro-claro); }
+  }
+  h1 {
+    margin: 0;
+    font-size: 2.4rem;
+    font-weight: 600;
+    letter-spacing: .04em;
+    background: var(--ev-degradado-oro);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  p  { margin: 6px 0 0; opacity: .75; font-size: .7rem; letter-spacing: .14em; text-transform: uppercase; }
+}
+
+.panel {
+  background: var(--ev-superficie);
+  border-radius: 18px;
+  padding: 28px 22px;
+  border: 1px solid var(--ev-borde);
+  border-top: 3px solid var(--ev-oro);
+  box-shadow: 0 24px 50px rgba(15, 14, 12, .22);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+
+  h2 { margin: 0 0 4px; font-size: 1.5rem; font-weight: 600; text-align: center; }
+  ion-button { margin-top: 6px; --border-radius: 10px; height: 50px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; font-size: .85rem; }
+}
+
+.cambio {
+  text-align: center;
+  margin: 4px 0 0;
+  font-size: .9rem;
+  a { color: var(--ion-color-primary); font-weight: 700; text-decoration: none; border-bottom: 1px solid currentColor; }
+}
+
+.demo {
+  text-align: center;
+  margin: 0;
+  font-size: .75rem;
+  color: var(--ev-texto-tenue);
+}
+
+.requisitos { font-size: .8rem; color: var(--ion-color-medium); line-height: 1.5; }
+.consentimiento { margin: 18px 0; font-size: .88rem; line-height: 1.55; }
+.consentimiento label { display: flex; align-items: flex-start; gap: 10px; }
+.consentimiento input { margin-top: 5px; min-width: 18px; height: 18px; accent-color: var(--ion-color-primary); }
+.error-consentimiento { color: var(--ion-color-danger); }
+
+.selector-rol {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
+  button {
+    display: flex; flex-direction: column; align-items: flex-start; gap: 2px; text-align: left;
+    padding: 12px; border-radius: 14px; border: 1.5px solid var(--ev-borde); background: var(--ev-superficie);
+    color: var(--ev-texto); font: inherit; cursor: pointer;
+    ion-icon { font-size: 22px; color: var(--ion-color-primary); margin-bottom: 4px; }
+    strong { font-size: .9rem; }
+    span { font-size: .75rem; color: var(--ev-texto-tenue); }
+    &.activo { border-color: var(--ion-color-primary); background: rgba(var(--ion-color-primary-rgb), .08); }
+  }
+}

@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Aviso de privacidad - Eventia</title>
+<style>
+  body{font:16px/1.65 system-ui,sans-serif;max-width:780px;margin:35px auto;padding:0 22px;color:#263247;background:#fff}
+  h1,h2{color:#3f2a96} h2{font-size:1.15rem;margin-top:1.8em}
+  table{border-collapse:collapse;width:100%;font-size:.92rem} td,th{border:1px solid #ddd;padding:6px 8px;text-align:left;vertical-align:top}
+  th{background:#f3f0fb} .nota{background:#fff7e0;border:1px solid #f0d58a;padding:10px 14px;border-radius:8px;font-size:.9rem}
+  @media (prefers-color-scheme: dark){body{background:#15121f;color:#e6e3ef}h1,h2{color:#b9a8ff}th{background:#2a2440}td,th{border-color:#3a3550}.nota{background:#3a3016;border-color:#6b5a26}}
+</style>
+</head>
+<body>
+<h1>Aviso de privacidad integral de Eventia</h1>
+<p><strong>Versión:</strong> 25 de octubre de 2026 (v1.0.0).</p>
+
+<h2>1. Responsable</h2>
+<p>El equipo de desarrollo de <strong>Eventia</strong>, proyecto académico de la materia Desarrollo Móvil Integral de la Universidad Tecnológica de Aguascalientes (grupo 10-B-11), con domicilio para oír y recibir notificaciones en Aguascalientes, Ags., México, es responsable del tratamiento de los datos personales que nos proporcionas, conforme a la Ley Federal de Protección de Datos Personales en Posesión de los Particulares (LFPDPPP).</p>
+<p>Contacto de privacidad: <strong>privacidad@eventia.com</strong>.</p>
+
+<h2>2. Datos personales que recabamos</h2>
+<ul>
+  <li><strong>Del organizador:</strong> nombre, correo electrónico, teléfono (opcional), tipo de cuenta y contraseña (se guarda cifrada con bcrypt; nadie puede leerla).</li>
+  <li><strong>De los eventos:</strong> nombre, fecha, lugar y ubicación en el mapa, presupuesto, gastos, comprobantes de pago, proveedores, tareas y cronograma.</li>
+  <li><strong>Del proveedor:</strong> nombre del negocio, servicios, precios, fotos de trabajos, teléfono, WhatsApp, correo, sitio web y dirección del negocio. <strong>Estos datos son públicos</strong> para los organizadores mientras el perfil esté publicado.</li>
+  <li><strong>De las cotizaciones y reseñas:</strong> mensajes entre organizador y proveedor, montos cotizados, calificaciones y comentarios (las reseñas muestran el nombre de quien las escribe). El correo y teléfono del organizador solo se comparten con el proveedor cuando acepta su cotización.</li>
+  <li><strong>De los pagos del plan:</strong> monto, fecha y referencia del pago. Los datos de la tarjeta los recibe y procesa Stripe; Eventia no los ve ni los guarda.</li>
+  <li><strong>De los invitados</strong> (los captura el organizador): nombre, correo, teléfono, número de acompañantes, respuesta de asistencia y mensaje opcional.</li>
+  <li><strong>Técnicos:</strong> dirección IP y fecha de inicio de sesión (para seguridad) y el identificador del dispositivo para enviar notificaciones push.</li>
+</ul>
+<p>Eventia <strong>no</strong> solicita datos personales sensibles. El organizador se compromete a contar con el consentimiento de sus invitados para registrar sus datos de contacto.</p>
+
+<h2>3. Finalidades</h2>
+<p><strong>Necesarias:</strong> crear y administrar tu cuenta; mostrar el perfil del proveedor en el directorio y enviar las solicitudes de cotización; cobrar el plan mensual del proveedor y contar visitas y solicitudes para su panel; autenticarte; organizar eventos, invitados, proveedores, presupuesto, tareas y cronograma; enviar invitaciones digitales y recordatorios por correo o SMS; avisarte de tareas pendientes, pagos próximos, confirmaciones y conflictos de horario; y proteger el servicio contra accesos no autorizados.</p>
+<p><strong>Secundarias:</strong> ninguna. No usamos tus datos con fines publicitarios ni los vendemos.</p>
+
+<h2>4. Encargados y transferencias</h2>
+<p>Para prestar el servicio, algunos datos se tratan por proveedores tecnológicos que actúan como encargados, únicamente para las finalidades descritas:</p>
+<table>
+  <tr><th>Proveedor</th><th>Uso</th><th>Datos</th></tr>
+  <tr><td>Amazon Web Services (EE. UU.)</td><td>Alojamiento de la API, la base de datos y los archivos (Amazon S3)</td><td>Todos los datos de la plataforma</td></tr>
+  <tr><td>Google Firebase Cloud Messaging</td><td>Notificaciones push al organizador</td><td>Identificador del dispositivo y texto del aviso</td></tr>
+  <tr><td>Google Maps</td><td>Mostrar y elegir la ubicación del evento y de los proveedores</td><td>Dirección y coordenadas del lugar</td></tr>
+  <tr><td>Twilio (EE. UU.)</td><td>Envío de invitaciones y recordatorios por SMS</td><td>Nombre y teléfono del invitado, datos del evento</td></tr>
+  <tr><td>Stripe (EE. UU.)</td><td>Cobro del plan mensual de proveedores</td><td>Correo del proveedor, monto y datos de pago (capturados directamente por Stripe)</td></tr>
+  <tr><td>Servicio de correo (SMTP)</td><td>Envío de invitaciones por correo</td><td>Nombre y correo del invitado, datos del evento</td></tr>
+</table>
+<p>No realizamos transferencias que requieran tu consentimiento distintas a las anteriores, salvo las exigidas por una autoridad competente.</p>
+
+<h2>5. Medidas de seguridad</h2>
+<p>La comunicación viaja cifrada por HTTPS; las contraseñas se guardan con hash; cada organizador solo puede ver sus propios eventos; las sesiones vencen a las 8 horas; los enlaces de invitación son únicos, aleatorios y caducan después del evento; se limitan los intentos de inicio de sesión; los archivos se entregan con enlaces temporales firmados; y se mantienen respaldos y registros de seguridad.</p>
+
+<h2>6. Conservación</h2>
+<p>Los datos se conservan mientras tu cuenta esté activa. Si eliminas un evento, se borran sus invitados, proveedores, gastos, comprobantes, tareas y cronograma. Los registros de seguridad se conservan hasta 12 meses.</p>
+
+<h2>7. Derechos ARCO y revocación del consentimiento</h2>
+<p>Puedes solicitar el <strong>Acceso, Rectificación, Cancelación u Oposición</strong> al tratamiento de tus datos, o revocar tu consentimiento, enviando un correo a <strong>privacidad@eventia.com</strong> con: tu nombre y correo registrado, una copia de una identificación oficial, la descripción clara del derecho que deseas ejercer y, en su caso, los documentos que lo respalden. Responderemos en un máximo de 20 días hábiles y, si procede, haremos efectiva la solicitud dentro de los 15 días hábiles siguientes. Puedes actualizar tu nombre y teléfono en cualquier momento desde <em>Mi perfil</em>.</p>
+
+<h2>8. Consentimiento y cambios al aviso</h2>
+<p>Al marcar la casilla de consentimiento durante el registro, la aplicación guarda la fecha y la versión del aviso aceptado; no es posible crear una cuenta sin aceptarlo. Cualquier cambio a este aviso se publicará en esta misma página con una nueva versión.</p>
+
+<p class="nota"><strong>Nota del proyecto académico:</strong> antes de publicar la app con usuarios reales, el responsable debe sustituir el correo de contacto y el domicilio por los datos reales de la persona u organización responsable.</p>
+</body>
+</html>

@@ -1,0 +1,118 @@
+/* =====================================================
+   Tema Eventia · Negro, dorado y blanco
+   ===================================================== */
+
+:root {
+  --ion-font-family: 'Montserrat', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --ev-fuente-titulo: 'Playfair Display', Georgia, 'Times New Roman', serif;
+
+  /* Dorado (color principal) */
+  --ion-color-primary: #a7832f;
+  --ion-color-primary-rgb: 167, 131, 47;
+  --ion-color-primary-contrast: #0f0e0c;
+  --ion-color-primary-contrast-rgb: 15, 14, 12;
+  --ion-color-primary-shade: #8f6f25;
+  --ion-color-primary-tint: #b9974a;
+
+  /* Negro (color secundario) */
+  --ion-color-secondary: #141310;
+  --ion-color-secondary-rgb: 20, 19, 16;
+  --ion-color-secondary-contrast: #e9cf8a;
+  --ion-color-secondary-contrast-rgb: 233, 207, 138;
+  --ion-color-secondary-shade: #000000;
+  --ion-color-secondary-tint: #2b2924;
+
+  --ion-color-tertiary: #3a362d;
+  --ion-color-tertiary-rgb: 58, 54, 45;
+  --ion-color-tertiary-contrast: #e9cf8a;
+  --ion-color-tertiary-contrast-rgb: 233, 207, 138;
+  --ion-color-tertiary-shade: #332f28;
+  --ion-color-tertiary-tint: #4e4a42;
+
+  --ion-color-success: #2f7a58;
+  --ion-color-success-rgb: 47, 122, 88;
+  --ion-color-success-contrast: #ffffff;
+  --ion-color-success-contrast-rgb: 255, 255, 255;
+  --ion-color-success-shade: #286b4d;
+  --ion-color-success-tint: #44876a;
+
+  --ion-color-warning: #c48a1c;
+  --ion-color-warning-rgb: 196, 138, 28;
+  --ion-color-warning-contrast: #0f0e0c;
+  --ion-color-warning-contrast-rgb: 15, 14, 12;
+  --ion-color-warning-shade: #8f6410;
+  --ion-color-warning-tint: #ca9633;
+
+  --ion-color-danger: #a8362e;
+  --ion-color-danger-rgb: 168, 54, 46;
+  --ion-color-danger-contrast: #ffffff;
+  --ion-color-danger-contrast-rgb: 255, 255, 255;
+  --ion-color-danger-shade: #942f28;
+  --ion-color-danger-tint: #b14a43;
+
+  --ion-color-medium: #6f6a5f;
+  --ion-color-medium-rgb: 111, 106, 95;
+  --ion-color-medium-contrast: #ffffff;
+  --ion-color-medium-contrast-rgb: 255, 255, 255;
+  --ion-color-medium-shade: #625d54;
+  --ion-color-medium-tint: #7d796f;
+
+  /* Superficies */
+  --ev-fondo: #f8f6f1;          /* blanco marfil */
+  --ev-superficie: #ffffff;
+  --ev-borde: #e8e1d0;          /* línea dorada muy suave */
+  --ev-chip-fondo: #f2ece0;
+  --ev-texto: #141310;          /* negro cálido */
+  --ev-texto-tenue: #6f6a5f;
+
+  --ev-negro: #0f0e0c;
+  --ev-negro-2: #1c1a16;
+  --ev-oro: #c9a54e;            /* dorado brillante para fondos negros */
+  --ev-oro-claro: #e9cf8a;
+  --ev-degradado-oro: linear-gradient(135deg, #e9cf8a 0%, #c9a54e 45%, #a7832f 100%);
+  --ev-degradado-negro: linear-gradient(145deg, #1c1a16 0%, #0f0e0c 100%);
+  --ev-sombra: 0 14px 34px rgba(15, 14, 12, .10);
+
+  --ion-text-color: var(--ev-texto);
+  --ion-background-color: var(--ev-fondo);
+  --ion-toolbar-background: var(--ev-negro);
+  --ion-toolbar-color: #ffffff;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --ion-color-primary: #d4b25f;
+    --ion-color-primary-rgb: 212, 178, 95;
+    --ion-color-primary-contrast: #0f0e0c;
+    --ion-color-primary-contrast-rgb: 15, 14, 12;
+    --ion-color-primary-shade: #bb9c54;
+    --ion-color-primary-tint: #d8ba6f;
+
+    --ion-color-secondary: #f5f1e6;
+    --ion-color-secondary-rgb: 245, 241, 230;
+    --ion-color-secondary-contrast: #0f0e0c;
+    --ion-color-secondary-contrast-rgb: 15, 14, 12;
+
+    --ion-color-success: #5bb38a;
+    --ion-color-success-rgb: 91, 179, 138;
+    --ion-color-success-shade: #6cc29a;
+    --ion-color-warning-shade: #e6b45a;
+    --ion-color-danger: #e0675d;
+    --ion-color-danger-rgb: 224, 103, 93;
+    --ion-color-medium: #a39d8f;
+    --ion-color-medium-rgb: 163, 157, 143;
+
+    --ev-fondo: #0d0c0a;
+    --ev-superficie: #171612;
+    --ev-borde: #2e2a20;
+    --ev-chip-fondo: #24211a;
+    --ev-texto: #f5f1e6;
+    --ev-texto-tenue: #a39d8f;
+
+    --ion-text-color: var(--ev-texto);
+    --ion-background-color: var(--ev-fondo);
+    --ion-item-background: var(--ev-superficie);
+    --ion-toolbar-background: #070706;
+    --ion-card-background: var(--ev-superficie);
+  }
+}

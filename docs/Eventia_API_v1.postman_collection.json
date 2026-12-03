@@ -1,0 +1,2557 @@
+{
+	"info": {
+		"_postman_id": "1db6e543-b998-48b4-bb45-b0cc51bdd80b",
+		"name": "Eventia API v1",
+		"description": "Pruebas de integración y de seguridad de la API de Eventia. Ejecutar en orden con el Collection Runner. Variable api = URL base con /api/v1.",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"variable": [
+		{
+			"key": "api",
+			"value": "http://localhost:8081/eventia/backend/index.php/api/v1"
+		},
+		{
+			"key": "token",
+			"value": ""
+		},
+		{
+			"key": "evento_id",
+			"value": ""
+		},
+		{
+			"key": "invitado_id",
+			"value": ""
+		},
+		{
+			"key": "token_invitacion",
+			"value": ""
+		},
+		{
+			"key": "gasto_id",
+			"value": ""
+		},
+		{
+			"key": "token_prov",
+			"value": ""
+		},
+		{
+			"key": "perfil_id",
+			"value": ""
+		},
+		{
+			"key": "solicitud_id",
+			"value": ""
+		}
+	],
+	"item": [
+		{
+			"name": "1. Autenticación",
+			"item": [
+				{
+					"name": "Estado de la API",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{api}}",
+							"host": [
+								"{{api}}"
+							],
+							"path": []
+						},
+						"auth": {
+							"type": "noauth"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Responde 200\", () => pm.response.to.have.status(200));",
+									"pm.test(\"Versión 1.0.0\", () => pm.expect(pm.response.json().version).to.eql(\"1.0.0\"));"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "Login con contraseña incorrecta",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{api}}/auth/login",
+							"host": [
+								"{{api}}"
+							],
+							"path": [
+								"auth",
+								"login"
+							]
+						},
+						"auth": {
+							"type": "noauth"
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"email\": \"demo@eventia.com\",\n  \"password\": \"incorrecta\"\n}"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Responde 401\", () => pm.response.to.have.status(401));"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "Registro con contraseña débil",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{api}}/auth/registro",
+							"host": [
+								"{{api}}"
+							],
+							"path": [
+								"auth",
+								"registro"
+							]
+						},
+						"auth": {
+							"type": "noauth"
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"nombre\": \"Prueba\",\n  \"email\": \"debil@prueba.com\",\n  \"password\": \"12345\",\n  \"confirmar_password\": \"12345\",\n  \"acepta_privacidad\": true,\n  \"version_aviso\": \"2026-10-25\"\n}"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Responde 422\", () => pm.response.to.have.status(422));"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "Login correcto (guarda el JWT)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{api}}/auth/login",
+							"host": [
+								"{{api}}"
+							],
+							"path": [
+								"auth",
+								"login"
+							]
+						},
+						"auth": {
+							"type": "noauth"
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"email\": \"demo@eventia.com\",\n  \"password\": \"demo1234\"\n}"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Responde 200\", () => pm.response.to.have.status(200));",
+									"const j = pm.response.json();",
+									"pm.test(\"Devuelve un JWT\", () => pm.expect(j.token.split(\".\").length).to.eql(3));",
+									"pm.test(\"Vence en 8 horas\", () => { const h = (new Date(j.expira_en) - Date.now()) / 3600000; pm.expect(h).to.be.within(7.9, 8.01); });",
+									"pm.collectionVariables.set(\"token\", j.token);"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "Perfil",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{api}}/auth/perfil",
+							"host": [
+								"{{api}}"
+							],
+							"path": [
+								"auth",
+								"perfil"
+							]
+						},
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Responde 200\", () => pm.response.to.have.status(200));"
+								]
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "2. Eventos",
+			"item": [
+				{
+					"name": "Crear evento con ubicación (Google Maps)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{api}}/eventos",
+							"host": [
+								"{{api}}"
+							],
+							"path": [
+								"eventos"
+							]
+						},
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{token}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"nombre\": \"Evento Postman\",\n  \"tipo\": \"social\",\n  \"fecha\": \"2026-12-20\",\n  \"hora\": \"18:00\",\n  \"lugar\": \"Salón Las Palmas, Aguascalientes\",\n  \"lat\": 21.885256,\n  \"lng\": -102.291577,\n  \"presupuesto\": 10000\n}"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Responde 200\", () => pm.response.to.have.status(200));",
+									"pm.collectionVariables.set(\"evento_id\", pm.response.json().id);"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "Listar eventos",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{api}}/eventos",
+							"host": [
+								"{{api}}"
+							],
+							"path": [
+								"eventos"
+							]
+						},
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Responde 200\", () => pm.response.to.have.status(200));"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "Detalle con resumen",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{api}}/eventos/{{evento_id}}",
+							"host": [
+								"{{api}}"
+							],
+							"path": [
+								"eventos",
+								"{{evento_id}}"
+							]
+						},
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Responde 200\", () => pm.response.to.have.status(200));",
+									"pm.test(\"Incluye resumen\", () => pm.expect(pm.response.json()).to.have.property(\"resumen\"));"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "Coordenada inválida",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{api}}/eventos",
+							"host": [
+								"{{api}}"
+							],
+							"path": [
+								"eventos"
+							]
+						},
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{token}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"nombre\": \"X\",\n  \"fecha\": \"2026-12-20\",\n  \"lat\": 200\n}"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Responde 422\", () => pm.response.to.have.status(422));"
+								]
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "3. Cronograma y Google Calendar",
+			"item": [
+				{
+					"name": "Actividad 1",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{api}}/eventos/{{evento_id}}/cronograma",
+							"host": [
+								"{{api}}"
+							],
+							"path": [
+								"eventos",
+								"{{evento_id}}",
+								"cronograma"
+							]
+						},
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{token}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"actividad\": \"Ceremonia\",\n  \"hora_inicio\": \"18:00\",\n  \"hora_fin\": \"19:00\"\n}"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Responde 201\", () => pm.response.to.have.status(201));"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "Actividad empalmada",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{api}}/eventos/{{evento_id}}/cronograma",
+							"host": [
+								"{{api}}"
+							],
+							"path": [
+								"eventos",
+								"{{evento_id}}",
+								"cronograma"
+							]
+						},
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{token}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"actividad\": \"Fotos\",\n  \"hora_inicio\": \"18:30\",\n  \"hora_fin\": \"19:30\"\n}"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Responde 201\", () => pm.response.to.have.status(201));",
+									"pm.test(\"Detecta el conflicto\", () => pm.expect(pm.response.json().conflictos.length).to.eql(1));"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "Conflictos del evento",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{api}}/eventos/{{evento_id}}/conflictos",
+							"host": [
+								"{{api}}"
+							],
+							"path": [
+								"eventos",
+								"{{evento_id}}",
+								"conflictos"
+							]
+						},
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Responde 200\", () => pm.response.to.have.status(200));"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "Enlaces de Google Calendar",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{api}}/eventos/{{evento_id}}/calendario",
+							"host": [
+								"{{api}}"
+							],
+							"path": [
+								"eventos",
+								"{{evento_id}}",
+								"calendario"
+							]
+						},
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Responde 200\", () => pm.response.to.have.status(200));",
+									"pm.test(\"URL de Google\", () => pm.expect(pm.response.json().evento).to.include(\"calendar.google.com\"));"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "Descargar .ics",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{api}}/eventos/{{evento_id}}/calendario.ics",
+							"host": [
+								"{{api}}"
+							],
+							"path": [
+								"eventos",
+								"{{evento_id}}",
+								"calendario.ics"
+							]
+						},
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Responde 200\", () => pm.response.to.have.status(200));",
+									"pm.test(\"Es iCalendar\", () => pm.expect(pm.response.text()).to.include(\"BEGIN:VCALENDAR\"));"
+								]
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "4. Invitados e invitaciones",
+			"item": [
+				{
+					"name": "Crear invitado",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{api}}/eventos/{{evento_id}}/invitados",
+							"host": [
+								"{{api}}"
+							],
+							"path": [
+								"eventos",
+								"{{evento_id}}",
+								"invitados"
+							]
+						},
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{token}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"nombre\": \"Invitado Postman\",\n  \"email\": \"invitado@prueba.com\",\n  \"telefono\": \"4491234567\"\n}"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Responde 201\", () => pm.response.to.have.status(201));",
+									"const j = pm.response.json();",
+									"pm.test(\"Token de 32 hex con vigencia\", () => { pm.expect(j.token).to.match(/^[a-f0-9]{32}$/); pm.expect(j.vigente).to.be.true; });",
+									"pm.collectionVariables.set(\"invitado_id\", j.id); pm.collectionVariables.set(\"token_invitacion\", j.token);"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "Enviar invitación por correo",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{api}}/invitados/{{invitado_id}}/enviar",
+							"host": [
+								"{{api}}"
+							],
+							"path": [
+								"invitados",
+								"{{invitado_id}}",
+								"enviar"
+							]
+						},
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{token}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"canal\": \"correo\"\n}"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Responde 200\", () => pm.response.to.have.status(200));"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "Enviar invitación por SMS (Twilio)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{api}}/invitados/{{invitado_id}}/enviar",
+							"host": [
+								"{{api}}"
+							],
+							"path": [
+								"invitados",
+								"{{invitado_id}}",
+								"enviar"
+							]
+						},
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{token}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"canal\": \"sms\"\n}"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Responde 200\", () => pm.response.to.have.status(200));"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "Ver invitación pública (sin login)",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{api}}/invitacion/{{token_invitacion}}",
+							"host": [
+								"{{api}}"
+							],
+							"path": [
+								"invitacion",
+								"{{token_invitacion}}"
+							]
+						},
+						"auth": {
+							"type": "noauth"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Responde 200\", () => pm.response.to.have.status(200));"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "Confirmar asistencia",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{api}}/invitacion/{{token_invitacion}}",
+							"host": [
+								"{{api}}"
+							],
+							"path": [
+								"invitacion",
+								"{{token_invitacion}}"
+							]
+						},
+						"auth": {
+							"type": "noauth"
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"asistira\": true,\n  \"acompanantes\": 1,\n  \"mensaje\": \"Ahí estaré\"\n}"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Responde 200\", () => pm.response.to.have.status(200));",
+									"pm.test(\"Confirmado\", () => pm.expect(pm.response.json().invitado.estado).to.eql(\"confirmado\"));"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "Generar enlace nuevo",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{api}}/invitados/{{invitado_id}}/token",
+							"host": [
+								"{{api}}"
+							],
+							"path": [
+								"invitados",
+								"{{invitado_id}}",
+								"token"
+							]
+						},
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{token}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{}"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Responde 200\", () => pm.response.to.have.status(200));",
+									"pm.test(\"Token distinto\", () => pm.expect(pm.response.json().token).to.not.eql(pm.collectionVariables.get(\"token_invitacion\")));"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "El enlace anterior ya no sirve",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{api}}/invitacion/{{token_invitacion}}",
+							"host": [
+								"{{api}}"
+							],
+							"path": [
+								"invitacion",
+								"{{token_invitacion}}"
+							]
+						},
+						"auth": {
+							"type": "noauth"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Responde 404\", () => pm.response.to.have.status(404));"
+								]
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "5. Gastos y comprobantes (S3)",
+			"item": [
+				{
+					"name": "Crear gasto por pagar",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{api}}/eventos/{{evento_id}}/gastos",
+							"host": [
+								"{{api}}"
+							],
+							"path": [
+								"eventos",
+								"{{evento_id}}",
+								"gastos"
+							]
+						},
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{token}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"concepto\": \"Anticipo salón\",\n  \"monto\": 9500,\n  \"fecha\": \"2026-12-01\",\n  \"pagado\": false\n}"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Responde 201\", () => pm.response.to.have.status(201));",
+									"pm.collectionVariables.set(\"gasto_id\", pm.response.json().id);"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "Subir comprobante (elige un PDF o imagen en Body > form-data)",
+					"request": {
+						"method": "POST",
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{token}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "formdata",
+							"formdata": [
+								{
+									"key": "archivo",
+									"type": "file",
+									"src": []
+								}
+							]
+						},
+						"url": {
+							"raw": "{{api}}/gastos/{{gasto_id}}/comprobante",
+							"host": [
+								"{{api}}"
+							],
+							"path": [
+								"gastos",
+								"{{gasto_id}}",
+								"comprobante"
+							]
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "6. Seguridad",
+			"item": [
+				{
+					"name": "Sin token → 401",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{api}}/eventos",
+							"host": [
+								"{{api}}"
+							],
+							"path": [
+								"eventos"
+							]
+						},
+						"auth": {
+							"type": "noauth"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Responde 401\", () => pm.response.to.have.status(401));"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "Token alterado → 401",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}x"
+							}
+						],
+						"url": {
+							"raw": "{{api}}/eventos",
+							"host": [
+								"{{api}}"
+							],
+							"path": [
+								"eventos"
+							]
+						},
+						"auth": {
+							"type": "noauth"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Responde 401\", () => pm.response.to.have.status(401));"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "Evento de otro usuario → 404",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{api}}/eventos/999999",
+							"host": [
+								"{{api}}"
+							],
+							"path": [
+								"eventos",
+								"999999"
+							]
+						},
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Responde 404\", () => pm.response.to.have.status(404));"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "Inyección SQL en login",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{api}}/auth/login",
+							"host": [
+								"{{api}}"
+							],
+							"path": [
+								"auth",
+								"login"
+							]
+						},
+						"auth": {
+							"type": "noauth"
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"email\": \"demo@eventia.com' OR '1'='1\",\n  \"password\": \"' OR '1'='1\"\n}"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"No permite entrar\", () => pm.expect(pm.response.code).to.be.oneOf([401, 422]));"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "Token de invitación inventado → 404",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{api}}/invitacion/00000000000000000000000000000000",
+							"host": [
+								"{{api}}"
+							],
+							"path": [
+								"invitacion",
+								"00000000000000000000000000000000"
+							]
+						},
+						"auth": {
+							"type": "noauth"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Responde 404\", () => pm.response.to.have.status(404));"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "XSS en mensaje se limpia",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{api}}/invitacion/{{token_invitacion}}",
+							"host": [
+								"{{api}}"
+							],
+							"path": [
+								"invitacion",
+								"{{token_invitacion}}"
+							]
+						},
+						"auth": {
+							"type": "noauth"
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"asistira\": true,\n  \"mensaje\": \"<script>alert(1)</script>Hola\"\n}"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Sin etiquetas script\", () => { if (pm.response.code === 200) pm.expect(pm.response.json().invitado.mensaje).to.not.include(\"<script\"); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "Límite de intentos (ejecutar 6 veces) → 429",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{api}}/auth/login",
+							"host": [
+								"{{api}}"
+							],
+							"path": [
+								"auth",
+								"login"
+							]
+						},
+						"auth": {
+							"type": "noauth"
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"email\": \"bloqueo@prueba.com\",\n  \"password\": \"mala\"\n}"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"401 o 429\", () => pm.expect(pm.response.code).to.be.oneOf([401, 429]));"
+								]
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "8. Directorio de proveedores (requiere datos_prueba.sql)",
+			"item": [
+				{
+					"name": "Login proveedor",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{api}}/auth/login",
+							"host": [
+								"{{api}}"
+							],
+							"path": [
+								"auth",
+								"login"
+							]
+						},
+						"auth": {
+							"type": "noauth"
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"email\": \"proveedor@eventia.com\",\n  \"password\": \"demo1234\"\n}"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Responde 200\", () => pm.response.to.have.status(200));",
+									"const j = pm.response.json();",
+									"pm.test(\"Rol proveedor\", () => pm.expect(j.usuario.rol).to.eql(\"proveedor\"));",
+									"pm.collectionVariables.set(\"token_prov\", j.token);"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "Mi perfil de proveedor",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{api}}/proveedor/perfil",
+							"host": [
+								"{{api}}"
+							],
+							"path": [
+								"proveedor",
+								"perfil"
+							]
+						},
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{token_prov}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Responde 200\", () => pm.response.to.have.status(200));",
+									"pm.collectionVariables.set(\"perfil_id\", pm.response.json().id);"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "Organizador no entra al panel → 403",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{api}}/proveedor/perfil",
+							"host": [
+								"{{api}}"
+							],
+							"path": [
+								"proveedor",
+								"perfil"
+							]
+						},
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Responde 403\", () => pm.response.to.have.status(403));"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "Categorías",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{api}}/directorio/categorias",
+							"host": [
+								"{{api}}"
+							],
+							"path": [
+								"directorio",
+								"categorias"
+							]
+						},
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Responde 200\", () => pm.response.to.have.status(200));"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "Buscar fotógrafos (destacados primero)",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{api}}/directorio?categoria=fotografia",
+							"host": [
+								"{{api}}"
+							],
+							"path": [
+								"directorio"
+							],
+							"query": [
+								{
+									"key": "categoria",
+									"value": "fotografia"
+								}
+							]
+						},
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Responde 200\", () => pm.response.to.have.status(200));",
+									"const l = pm.response.json();",
+									"pm.test(\"Hay resultados\", () => pm.expect(l.length).to.be.above(0));",
+									"pm.test(\"Destacados primero\", () => { const i = l.findIndex(p => !p.destacado); pm.expect(l.slice(i < 0 ? l.length : i).every(p => !p.destacado)).to.be.true; });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "Filtrar por precio máximo",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{api}}/directorio?precio_max=5000",
+							"host": [
+								"{{api}}"
+							],
+							"path": [
+								"directorio"
+							],
+							"query": [
+								{
+									"key": "precio_max",
+									"value": "5000"
+								}
+							]
+						},
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Responde 200\", () => pm.response.to.have.status(200));",
+									"pm.test(\"Todos desde ≤ 5000\", () => pm.response.json().forEach(p => pm.expect(p.precio_desde === null || p.precio_desde <= 5000).to.be.true));"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "Ver perfil con reseñas",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{api}}/directorio/{{perfil_id}}",
+							"host": [
+								"{{api}}"
+							],
+							"path": [
+								"directorio",
+								"{{perfil_id}}"
+							]
+						},
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Responde 200\", () => pm.response.to.have.status(200));",
+									"pm.test(\"Tiene servicios y reseñas\", () => { const p = pm.response.json(); pm.expect(p.servicios.length).to.be.above(0); pm.expect(p).to.have.property(\"resenas\"); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "Pedir cotización",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{api}}/directorio/{{perfil_id}}/solicitudes",
+							"host": [
+								"{{api}}"
+							],
+							"path": [
+								"directorio",
+								"{{perfil_id}}",
+								"solicitudes"
+							]
+						},
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{token}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"mensaje\": \"Cotización desde Postman\",\n  \"invitados_aprox\": 80\n}"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Responde 201\", () => pm.response.to.have.status(201));",
+									"pm.collectionVariables.set(\"solicitud_id\", pm.response.json().id);"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "No se puede aceptar antes de la respuesta → 409",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{api}}/solicitudes/{{solicitud_id}}",
+							"host": [
+								"{{api}}"
+							],
+							"path": [
+								"solicitudes",
+								"{{solicitud_id}}"
+							]
+						},
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{token}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"estado\": \"aceptada\"\n}"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Responde 409\", () => pm.response.to.have.status(409));"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "Proveedor ve la solicitud",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{api}}/proveedor/solicitudes",
+							"host": [
+								"{{api}}"
+							],
+							"path": [
+								"proveedor",
+								"solicitudes"
+							]
+						},
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{token_prov}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Responde 200\", () => pm.response.to.have.status(200));"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "Proveedor responde",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{api}}/proveedor/solicitudes/{{solicitud_id}}",
+							"host": [
+								"{{api}}"
+							],
+							"path": [
+								"proveedor",
+								"solicitudes",
+								"{{solicitud_id}}"
+							]
+						},
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{token_prov}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"respuesta\": \"Disponible, incluye 200 fotos\",\n  \"monto_cotizado\": 5000\n}"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Responde 200\", () => pm.response.to.have.status(200));"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "Organizador acepta",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{api}}/solicitudes/{{solicitud_id}}",
+							"host": [
+								"{{api}}"
+							],
+							"path": [
+								"solicitudes",
+								"{{solicitud_id}}"
+							]
+						},
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{token}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"estado\": \"aceptada\"\n}"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Responde 200\", () => pm.response.to.have.status(200));",
+									"pm.test(\"Aceptada\", () => pm.expect(pm.response.json().estado).to.eql(\"aceptada\"));"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "Calificación fuera de rango → 422",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{api}}/directorio/{{perfil_id}}/resenas",
+							"host": [
+								"{{api}}"
+							],
+							"path": [
+								"directorio",
+								"{{perfil_id}}",
+								"resenas"
+							]
+						},
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{token}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"calificacion\": 9\n}"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Responde 422\", () => pm.response.to.have.status(422));"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "Dejar reseña",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{api}}/directorio/{{perfil_id}}/resenas",
+							"host": [
+								"{{api}}"
+							],
+							"path": [
+								"directorio",
+								"{{perfil_id}}",
+								"resenas"
+							]
+						},
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{token}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"calificacion\": 5,\n  \"comentario\": \"Muy buen servicio\"\n}"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Responde 200\", () => pm.response.to.have.status(200));"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "Estadísticas del mes",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{api}}/proveedor/estadisticas",
+							"host": [
+								"{{api}}"
+							],
+							"path": [
+								"proveedor",
+								"estadisticas"
+							]
+						},
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{token_prov}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Responde 200\", () => pm.response.to.have.status(200));",
+									"pm.test(\"Seis meses\", () => pm.expect(pm.response.json().ultimos_meses.length).to.eql(6));"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "Plan y pagos",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{api}}/proveedor/plan",
+							"host": [
+								"{{api}}"
+							],
+							"path": [
+								"proveedor",
+								"plan"
+							]
+						},
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{token_prov}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Responde 200\", () => pm.response.to.have.status(200));",
+									"pm.test(\"Precio 250\", () => pm.expect(pm.response.json().precio).to.eql(250));"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "Pagar plan (simulado sin Stripe)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{api}}/proveedor/plan/pagar",
+							"host": [
+								"{{api}}"
+							],
+							"path": [
+								"proveedor",
+								"plan",
+								"pagar"
+							]
+						},
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{token_prov}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{}"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Responde 200\", () => pm.response.to.have.status(200));"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "Webhook de Stripe sin firma → 400",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{api}}/pagos/stripe/webhook",
+							"host": [
+								"{{api}}"
+							],
+							"path": [
+								"pagos",
+								"stripe",
+								"webhook"
+							]
+						},
+						"auth": {
+							"type": "noauth"
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"type\": \"checkout.session.completed\"\n}"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Responde 400\", () => pm.response.to.have.status(400));"
+								]
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "9. APIs de terceros y nube (Geoapify, OpenWeather, Brevo, FCM, Cloudinary)",
+			"item": [
+				{
+					"name": "Estado de las integraciones",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{api}}/integraciones",
+							"host": [
+								"{{api}}"
+							],
+							"path": [
+								"integraciones"
+							]
+						},
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Responde 200\", () => pm.response.to.have.status(200));",
+									"pm.test(\"Lista 5 servicios\", () => pm.expect(pm.response.json().length).to.eql(5));"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "Guardar el lugar (id de Geoapify) en el evento",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{api}}/eventos/{{evento_id}}",
+							"host": [
+								"{{api}}"
+							],
+							"path": [
+								"eventos",
+								"{{evento_id}}"
+							]
+						},
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{token}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"lugar\": \"Jardín Las Flores, Aguascalientes\",\n  \"lat\": 21.9,\n  \"lng\": -102.3,\n  \"place_id\": \"51a3f2c0e7a6a259c059f0b8_ejemplo_geoapify\"\n}"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Guarda el place_id\", () => pm.expect(pm.response.json().place_id).to.eql(\"51a3f2c0e7a6a259c059f0b8_ejemplo_geoapify\"));"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "Clima del día del evento (OpenWeather)",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{api}}/eventos/{{evento_id}}/clima",
+							"host": [
+								"{{api}}"
+							],
+							"path": [
+								"eventos",
+								"{{evento_id}}",
+								"clima"
+							]
+						},
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Responde 200\", () => pm.response.to.have.status(200));",
+									"pm.test(\"Indica si hay pronóstico\", () => pm.expect(pm.response.json()).to.have.property(\"disponible\"));"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "Recordatorio a confirmados (Brevo)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{api}}/eventos/{{evento_id}}/recordatorios/enviar",
+							"host": [
+								"{{api}}"
+							],
+							"path": [
+								"eventos",
+								"{{evento_id}}",
+								"recordatorios",
+								"enviar"
+							]
+						},
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{token}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{}"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Responde 200\", () => pm.response.to.have.status(200));",
+									"pm.test(\"Trae el conteo\", () => pm.expect(pm.response.json()).to.have.property(\"enviados\"));"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "Push de prueba (Firebase) — 409 si no hay celular registrado",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{api}}/dispositivos/prueba",
+							"host": [
+								"{{api}}"
+							],
+							"path": [
+								"dispositivos",
+								"prueba"
+							]
+						},
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{token}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{}"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"200 o 409\", () => pm.expect(pm.response.code).to.be.oneOf([200, 409]));"
+								]
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "7. Limpieza",
+			"item": [
+				{
+					"name": "Eliminar evento de prueba",
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{api}}/eventos/{{evento_id}}",
+							"host": [
+								"{{api}}"
+							],
+							"path": [
+								"eventos",
+								"{{evento_id}}"
+							]
+						},
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Responde 200\", () => pm.response.to.have.status(200));"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "Cerrar sesión",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{api}}/auth/logout",
+							"host": [
+								"{{api}}"
+							],
+							"path": [
+								"auth",
+								"logout"
+							]
+						},
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{token}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{}"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Responde 200\", () => pm.response.to.have.status(200));"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "El JWT revocado ya no sirve",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{api}}/eventos",
+							"host": [
+								"{{api}}"
+							],
+							"path": [
+								"eventos"
+							]
+						},
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{token}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Responde 401\", () => pm.response.to.have.status(401));"
+								]
+							}
+						}
+					]
+				}
+			]
+		}
+	]
+}
